@@ -24,8 +24,15 @@ jobs:
           path: artifact
       - name: Package the title
         run: |
-          test -f artifact/PPSA99575/eboot.bin
-          tar -czf /tmp/PPSA99575.tar.gz -C artifact PPSA99575
+          find artifact -maxdepth 3 -type f | head -30
+          mkdir -p /tmp/pkg/PPSA99575
+          if [ -f artifact/PPSA99575/eboot.bin ]; then
+            cp -a artifact/PPSA99575/. /tmp/pkg/PPSA99575/
+          else
+            cp -a artifact/. /tmp/pkg/PPSA99575/
+          fi
+          test -f /tmp/pkg/PPSA99575/eboot.bin
+          tar -czf /tmp/PPSA99575.tar.gz -C /tmp/pkg PPSA99575
           ls -lh /tmp/PPSA99575.tar.gz
       - uses: softprops/action-gh-release@v2
         with:
