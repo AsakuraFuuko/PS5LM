@@ -37,6 +37,9 @@ jobs:
 
   ps5-title:
     name: Full PS5 title cross-build and static package checks
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     container:
@@ -72,6 +75,13 @@ jobs:
           git submodule update --init --depth 1
       - name: Build patched RADV and title, inspect ELF and FSELF
         run: scripts/test-native-build.sh
+      - name: Upload PS5LM title
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps5lm-app-main
+          path: build/app-ps5/title/PPSA99575
+          if-no-files-found: error
+          retention-days: 3
       - name: State the full-build validation boundary
         if: always()
         run: |
