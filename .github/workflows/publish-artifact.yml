@@ -1,0 +1,36 @@
+name: Publish existing app artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Actions run id that holds ps5lm-app-main
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ps5lm-app-main
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifact
+      - name: Package the title
+        run: |
+          test -f artifact/PPSA99575/eboot.bin
+          tar -czf /tmp/PPSA99575.tar.gz -C artifact PPSA99575
+          ls -lh /tmp/PPSA99575.tar.gz
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ci-${{ inputs.run_id }}
+          name: PS5LM CI build ${{ inputs.run_id }}
+          prerelease: true
+          files: /tmp/PPSA99575.tar.gz
+          fail_on_unmatched_files: true
